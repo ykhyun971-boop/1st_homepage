@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIBE CODING — 흐름을 타면, 코드가 된다</title>
+<style>
+  :root{
+    --bg:#0a0a0f;
+    --fg:#f5f5f7;
+    --muted:#9a9aa8;
+    --accent:#7c5cff;
+    --accent2:#00e0c6;
+    --card:rgba(255,255,255,.04);
+    --border:rgba(255,255,255,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;
+    background:var(--bg);color:var(--fg);overflow-x:hidden;line-height:1.6;
+  }
+
+  /* animated aurora background */
+  .aurora{position:fixed;inset:0;z-index:-1;overflow:hidden}
+  .aurora span{
+    position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;
+    animation:float 18s ease-in-out infinite;
+  }
+  .aurora span:nth-child(1){width:520px;height:520px;background:#7c5cff;top:-120px;left:-80px}
+  .aurora span:nth-child(2){width:460px;height:460px;background:#00e0c6;bottom:-140px;right:-60px;animation-delay:-6s}
+  .aurora span:nth-child(3){width:380px;height:380px;background:#ff4d8d;top:40%;left:55%;animation-delay:-12s}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(60px,-40px) scale(1.1)}
+    66%{transform:translate(-40px,50px) scale(.95)}
+  }
+
+  /* nav */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 6vw;backdrop-filter:blur(12px);
+    background:rgba(10,10,15,.4);border-bottom:1px solid var(--border);
+  }
+  .logo{font-weight:800;letter-spacing:.5px;font-size:1.1rem}
+  .logo b{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{display:flex;gap:28px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;transition:.2s}
+  .nav-links a:hover{color:var(--fg)}
+  @media(max-width:640px){.nav-links{display:none}}
+
+  /* hero */
+  header{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;text-align:center;padding:0 6vw;
+  }
+  .badge{
+    display:inline-block;padding:8px 18px;border:1px solid var(--border);
+    border-radius:100px;font-size:.8rem;color:var(--accent2);margin-bottom:28px;
+    background:var(--card);animation:pop 1s ease both;
+  }
+  h1{
+    font-size:clamp(2.6rem,8vw,6rem);font-weight:900;line-height:1.05;letter-spacing:-2px;
+    animation:pop 1s .1s ease both;
+  }
+  h1 .grad{background:linear-gradient(120deg,var(--accent) 20%,var(--accent2) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{max-width:620px;margin:26px auto 0;color:var(--muted);font-size:clamp(1rem,2.5vw,1.25rem);animation:pop 1s .2s ease both}
+  .cta{display:flex;gap:16px;margin-top:40px;flex-wrap:wrap;justify-content:center;animation:pop 1s .3s ease both}
+  .btn{
+    padding:15px 34px;border-radius:100px;font-weight:700;font-size:1rem;
+    text-decoration:none;transition:transform .2s,box-shadow .2s;cursor:pointer;border:none;
+  }
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0a0a0f;box-shadow:0 10px 40px rgba(124,92,255,.4)}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(124,92,255,.6)}
+  .btn-ghost{border:1px solid var(--border);color:var(--fg);background:var(--card)}
+  .btn-ghost:hover{transform:translateY(-3px);border-color:var(--accent2)}
+  @keyframes pop{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+  /* sections */
+  section{padding:110px 6vw;max-width:1100px;margin:0 auto}
+  .eyebrow{color:var(--accent2);font-weight:700;font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
+  h2{font-size:clamp(1.8rem,5vw,3rem);font-weight:800;margin:12px 0 50px;letter-spacing:-1px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;
+    transition:transform .3s,border-color .3s,background .3s;
+  }
+  .card:hover{transform:translateY(-6px);border-color:var(--accent);background:rgba(124,92,255,.06)}
+  .card .icon{font-size:2rem;margin-bottom:16px}
+  .card h3{font-size:1.25rem;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:.95rem}
+
+  /* stats */
+  .stats{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;text-align:center}
+  .stat{flex:1;min-width:180px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:34px}
+  .stat .num{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .lbl{color:var(--muted);margin-top:6px;font-size:.9rem}
+
+  /* steps */
+  .steps{display:grid;gap:18px}
+  .step{display:flex;gap:22px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px}
+  .step .n{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0a0f}
+  .step h3{font-size:1.15rem;margin-bottom:4px}
+  .step p{color:var(--muted);font-size:.95rem}
+
+  /* final CTA */
+  .final{text-align:center}
+  .final .box{
+    background:linear-gradient(135deg,rgba(124,92,255,.15),rgba(0,224,198,.12));
+    border:1px solid var(--border);border-radius:28px;padding:70px 30px;
+  }
+  .final h2{margin-bottom:16px}
+  .final p{color:var(--muted);max-width:480px;margin:0 auto 34px}
+
+  footer{text-align:center;padding:50px 6vw;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border)}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+  .reveal.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<nav>
+  <div class="logo">VIBE<b>CODING</b></div>
+  <div class="nav-links">
+    <a href="#why">왜</a>
+    <a href="#how">방법</a>
+    <a href="#stats">성과</a>
+    <a href="#start">시작</a>
+  </div>
+</nav>
+
+<header>
+  <span class="badge">✨ AI와 함께 코딩하는 새로운 방식</span>
+  <h1>흐름을 타면,<br><span class="grad">코드가 된다.</span></h1>
+  <p class="sub">문법을 외우는 시대는 끝났습니다. 아이디어를 말하면, AI가 코드로 옮깁니다. 당신은 방향만 잡으세요 — 나머지는 바이브에 맡기세요.</p>
+  <div class="cta">
+    <a href="#start" class="btn btn-primary">지금 시작하기</a>
+    <a href="#how" class="btn btn-ghost">어떻게 하나요?</a>
+  </div>
+</header>
+
+<section id="why" class="reveal">
+  <div class="eyebrow">Why Vibe Coding</div>
+  <h2>왜 바이브코딩인가</h2>
+  <div class="grid">
+    <div class="card"><div class="icon">⚡</div><h3>속도가 다르다</h3><p>기획부터 배포까지, 며칠 걸리던 일을 몇 시간으로. 생각의 속도로 만듭니다.</p></div>
+    <div class="card"><div class="icon">🧠</div><h3>문법이 아닌 의도</h3><p>세미콜론 대신 '무엇을 만들고 싶은가'에 집중하세요. AI가 나머지를 채웁니다.</p></div>
+    <div class="card"><div class="icon">🎨</div><h3>누구나 창작자</h3><p>개발자가 아니어도 괜찮습니다. 말할 수 있다면, 만들 수 있습니다.</p></div>
+  </div>
+</section>
+
+<section id="how" class="reveal">
+  <div class="eyebrow">How it works</div>
+  <h2>3단계면 충분합니다</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div><h3>말한다</h3><p>만들고 싶은 걸 자연어로 설명하세요. "랜딩페이지 하나 만들어줘" 처럼요.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3>본다</h3><p>AI가 즉시 코드를 생성합니다. 결과를 눈으로 확인하고 피드백을 주세요.</p></div></div>
+    <div class="step"><div class="n">3</div><div><h3>다듬는다</h3><p>"색을 더 밝게", "버튼을 크게" — 대화하듯 완성도를 높여갑니다.</p></div></div>
+  </div>
+</section>
+
+<section id="stats" class="reveal">
+  <div class="eyebrow">By the numbers</div>
+  <h2>결과가 증명합니다</h2>
+  <div class="stats">
+    <div class="stat"><div class="num" data-target="10">0</div><div class="lbl">배 빨라진 개발 속도</div></div>
+    <div class="stat"><div class="num" data-target="0">0</div><div class="lbl">외워야 할 문법</div></div>
+    <div class="stat"><div class="num" data-target="100">0</div><div class="lbl">% 아이디어에 집중</div></div>
+  </div>
+</section>
+
+<section id="start" class="reveal final">
+  <div class="box">
+    <div class="eyebrow">Let's build</div>
+    <h2>이 페이지도, 방금 바이브로 만들었습니다.</h2>
+    <p>강연에서 직접 보여드릴게요. 지금부터, 당신의 아이디어를 코드로 바꿔봅시다.</p>
+    <a href="#" class="btn btn-primary" onclick="alert('바이브코딩 강연에 오신 걸 환영합니다! 🚀');return false;">데모 시작 🚀</a>
+  </div>
+</section>
+
+<footer>
+  Made with 🖤 & vibes · VIBE CODING 강연용 데모 · 2026
+</footer>
+
+<script>
+  // scroll reveal
+  const io=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')});
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // count up animation
+  const countIo=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const el=e.target,target=+el.dataset.target;
+      let cur=0;const step=Math.max(1,Math.ceil(target/40));
+      const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t)}el.textContent=cur},30);
+      countIo.unobserve(el);
+    });
+  },{threshold:.6});
+  document.querySelectorAll('.num').forEach(el=>countIo.observe(el));
+</script>
+</body>
+</html>
